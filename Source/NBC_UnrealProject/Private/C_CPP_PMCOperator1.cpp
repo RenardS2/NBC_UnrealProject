@@ -9,7 +9,51 @@
 
 AC_CPP_PMCOperator1::AC_CPP_PMCOperator1() 
 {
-    //Default Constructor
+    PrimaryActorTick.bCanEverTick = true;
+
+    Capsule = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Capsule"));
+    Capsule->InitCapsuleSize(34.f, 88.f);
+    Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    Capsule->SetCollisionObjectType(ECC_Pawn);
+    Capsule->SetCollisionResponseToAllChannels(ECR_Block);
+    Capsule->SetSimulatePhysics(false);
+    RootComponent = Capsule;
+
+    Mesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Mesh"));
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> SKM(TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny"));
+
+    if (SKM.Succeeded())
+    {
+        Mesh->SetSkeletalMesh(SKM.Object);
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to load a skeletal mesh : C_CPP_PMC_Operator1"));
+    }
+
+    Mesh->SetupAttachment(RootComponent);
+    Mesh->SetRelativeLocation(FVector(0.f, 0.f, -88.f));
+    Mesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+    Mesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    Mesh->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Mesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+    Mesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
+
+    SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
+    SpringArm->SetupAttachment(RootComponent);
+    SpringArm->TargetArmLength = 320.0f;
+    SpringArm->bUsePawnControlRotation = true;
+    SpringArm->bEnableCameraLag = true;
+    SpringArm->CameraLagSpeed = 10.f;
+    SpringArm->SetRelativeLocation(FVector(0.f, 0.f, 60.f));
+
+    Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+    Camera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);
+    Camera->bUsePawnControlRotation = false;
+
+    bUseControllerRotationYaw = true;
+    bUseControllerRotationPitch = false;
+    bUseControllerRotationRoll = false;
 }
 
 AC_CPP_PMCOperator1::AC_CPP_PMCOperator1(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
